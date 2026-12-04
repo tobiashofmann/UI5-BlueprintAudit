@@ -1,0 +1,32 @@
+// Applies the CycloneDX plugin without editing the project.
+// Usage: ./gradlew --init-script <this file> -PsbomVariant=prd|dev cyclonedxBom
+// Optional: -PsbomOutDir=<dir> (default: sbom, relative to the root project)
+initscript {
+    repositories { gradlePluginPortal() }
+    dependencies { classpath 'org.cyclonedx.bom:org.cyclonedx.bom.gradle.plugin:3.6.1' }
+}
+
+def variant = gradle.startParameter.projectProperties['sbomVariant']
+if (!(variant in ['prd', 'dev'])) {
+    throw new GradleException('Pass -PsbomVariant=prd or -PsbomVariant=dev')
+}
+def outDir = gradle.startParameter.projectProperties['sbomOutDir'] ?: 'sbom'
+
+rootProject {
+    apply plugin: org.cyclonedx.gradle.CyclonedxPlugin
+
+    tasks.named('cyclonedxBom') {
+        schemaVersion = org.cyclonedx.Version.VERSION_16
+        jsonOutput = rootProject.file("${outDir}/sbom-${variant}.json")
+    }
+}
+
+allprojects {
+    tasks.matching { it.name == 'cyclonedxDirectBom' }.configureEach {
+        schemaVersion = org.cyclonedx.Version.VERSION_16
+        if (variant == 'prd') {
+            // Plain JVM projects and Android release variants
+            includeConfigs = ['runtimeClasspath', '.*[rR]eleaseRuntimeClasspath']
+        }
+    }
+}
