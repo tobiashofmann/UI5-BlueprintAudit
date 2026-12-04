@@ -13,6 +13,7 @@ The repository has an `sbom` skill for AI assistants. It and `npm run sbom` prod
 - The script does not use `npx`, unlike the skill: the release job can publish packages, so only code pinned by the lock file may run there.
 - The generator output is not post-processed.
 - The projects in `sample-prj/` are test fixtures and get no SBOM.
+- In the release workflow, a separate `sbom` job with `contents: read` only generates the SBOMs and hands them to `publish-and-release` as a workflow artifact. This extends the job split of [ADR-0019](./0019-automated-release-with-trusted-publishing.md). Publishing waits for this job.
 - CI and the release workflow keep running `npm run sbom`. Release assets for packages are named `<folder>-sbom-<prd|dev>.json`.
 
 ## Consequences
@@ -21,4 +22,5 @@ The repository has an `sbom` skill for AI assistants. It and `npm run sbom` prod
 - In the package SBOMs, `metadata.component` names the monorepo root, and the package is listed under `components`. They are less self-contained than before.
 - Dev dependencies declared only at the root appear in the root dev SBOM, not in the package ones.
 - Release asset names change.
+- A failing SBOM run now stops the release before anything is published.
 - Generation needs installed dependencies (`npm ci`). A generator update has to be made both here and in the skill.

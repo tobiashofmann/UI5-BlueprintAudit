@@ -99,8 +99,55 @@ jobs:
       - name: Test
         run: npm run test
 
-  publish-and-release:
+  sbom:
+    # Separate from publish-and-release so the SBOM generator and its dependencies
+    # never run with publishing or release credentials.
     needs: [check-version, verify]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --ignore-scripts
+
+      - name: Generate SBOMs
+        run: npm run sbom
+
+      - name: Flatten SBOMs for release assets
+        # GitHub release assets share one flat namespace, but sbom/ nests
+        # packages/<folder>/ - prefix the package files with the folder name.
+        run: |
+          mkdir -p sbom-release
+          cp sbom/sbom-prd.json sbom/sbom-dev.json sbom-release/
+          for package_dir in sbom/packages/*/; do
+            package=$(basename "$package_dir")
+            for file in "$package_dir"sbom-*.json; do
+              cp "$file" "sbom-release/${package}-$(basename "$file")"
+            done
+          done
+
+      - name: Upload SBOMs
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-sboms
+          path: sbom-release/
+          if-no-files-found: error
+          retention-days: 1
+
+  publish-and-release:
+    needs: [check-version, verify, sbom]
     # Defense in depth on top of check-version's gate: this job holds the npm OIDC and
     # release credentials, so it must never run off a ref other than protected main.
     # An explicit `if` replaces the implicit success()-of-needs check GitHub Actions
@@ -148,21 +195,11 @@ jobs:
           publish_if_needed "@abap/ui5-blueprint-audit-plugin-core" "packages/ui5-blueprint-audit-plugin-core/package.json"
           publish_if_needed "@abap/ui5-blueprint-audit" "packages/ui5-blueprint-audit/package.json"
 
-      - name: Generate SBOMs
-        run: npm run sbom
-
-      - name: Flatten SBOMs for release assets
-        # GitHub release assets share one flat namespace, but sbom/ nests
-        # packages/<folder>/ - prefix the package files with the folder name.
-        run: |
-          mkdir -p sbom-release
-          cp sbom/sbom-prd.json sbom/sbom-dev.json sbom-release/
-          for package_dir in sbom/packages/*/; do
-            package=$(basename "$package_dir")
-            for file in "$package_dir"sbom-*.json; do
-              cp "$file" "sbom-release/${package}-$(basename "$file")"
-            done
-          done
+      - name: Download SBOMs
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release-sboms
+          path: sbom-release
 
       - name: Create GitHub release
         uses: softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3 # v3.0.4

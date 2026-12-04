@@ -61,17 +61,17 @@ flowchart TD
     trigger -->|yes| diff["check-version<br/>compare with previous version"]
     diff -->|"version unchanged"| stop
     diff -->|"version changed"| verify["verify<br/>lint, typecheck, build, test"]
-    verify --> pub["publish-and-release"]
+    verify --> sbom["sbom<br/>generate SBOMs, read-only"]
+    sbom --> pub["publish-and-release"]
     pub --> npm["npm publish with provenance<br/>types, plugin-core, CLI<br/>skip versions already published"]
-    npm --> sbom["generate SBOMs"]
-    sbom --> gh["GitHub release, tag v plus the version<br/>with generated notes and SBOMs"]
+    npm --> gh["GitHub release, tag v plus the version<br/>with generated notes and SBOMs"]
 ```
 
 The workflow is [`.github/workflows/release.yml`](https://github.com/tobiashofmann/UI5-BlueprintAudit/blob/main/.github/workflows/release.yml). The steps:
 
 1. Create a branch, bump `version` in all three packages, and update the pinned cross-dependencies to match.
 2. Merge the pull request to `main`. `main` is protected, so changes only land through a pull request.
-3. The workflow runs the full check, publishes the packages in the order `types`, `plugin-core`, CLI, and creates the GitHub release with the tag `v<version>`.
+3. The workflow runs the full check, generates the SBOMs, publishes the packages in the order `types`, `plugin-core`, CLI, and creates the GitHub release with the tag `v<version>`.
 
 You do not create the tag or the release by hand. A push to `main` that does not change the version in `packages/ui5-blueprint-audit/package.json` does not release.
 
