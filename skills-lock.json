@@ -1,18 +1,25 @@
 {
-  "version": 2,
   "skills": {
     "action-canvas": {
-      "source": "tobiashofmann/action-canvas",
       "commit": "a26b726cad06b8cf0497aed0490eebeba3905292",
-      "sourceType": "github",
+      "computedHash": "fa21dacd0723433ba55dd4d250debe44d746f005478a197a2f0ecc7b2c810160",
       "skillPath": "skills/action-canvas/SKILL.md",
-      "computedHash": "fa21dacd0723433ba55dd4d250debe44d746f005478a197a2f0ecc7b2c810160"
+      "source": "tobiashofmann/action-canvas",
+      "sourceType": "github"
     },
     "caveman": {
-      "source": "juliusbrussee/caveman",
-      "sourceType": "github",
+      "computedHash": "b51af74aacdadbc3c2d6bb79f05db58dc521854b87f7ffabd48faf286a81ed31",
       "skillPath": "skills/caveman/SKILL.md",
-      "computedHash": "b51af74aacdadbc3c2d6bb79f05db58dc521854b87f7ffabd48faf286a81ed31"
+      "source": "juliusbrussee/caveman",
+      "sourceType": "github"
+    },
+    "sbom": {
+      "commit": "0eea3905b47d6599e615ac0686c86e9b5eb8a216",
+      "computedHash": "13807c45cd8f6c4dc937662a03c2a891306b3e5bc240de474de923461523b626",
+      "skillPath": "skills/sbom/SKILL.md",
+      "source": "tobiashofmann/sbom-skill",
+      "sourceType": "github"
     }
-  }
+  },
+  "version": 2
 }

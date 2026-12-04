@@ -50,6 +50,7 @@ Statuses: `Proposed`, `Accepted`, `Superseded`, `Deprecated`.
 | [0017](./0017-testing-strategy.md) | Fixture tests per rule, sample projects as regression source, local mutation testing |
 | [0018](./0018-protected-main-and-pull-requests.md) | `main` is protected, all changes land through pull requests |
 | [0019](./0019-automated-release-with-trusted-publishing.md) | Releases are triggered by a version bump and published with npm Trusted Publishing |
-| [0020](./0020-sbom-generation.md) | CycloneDX SBOMs per package, generated with `cyclonedx-npm` |
+| [0020](./0020-sbom-generation.md) | CycloneDX SBOMs per package, generated with `cyclonedx-npm` (superseded by 0023) |
 | [0021](./0021-vitepress-documentation-site.md) | VitePress documentation site, with the catalog included, not copied |
 | [0022](./0022-english-only-written-content.md) | Everything an AI assistant writes in this repository is English |
+| [0023](./0023-sbom-generation-aligned-with-skill.md) | `npm run sbom` follows the `sbom` skill |

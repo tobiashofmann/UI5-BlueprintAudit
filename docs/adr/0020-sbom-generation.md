@@ -1,6 +1,6 @@
 # ADR-0020: CycloneDX SBOMs per package, generated with `cyclonedx-npm`
 
-**Status:** Accepted
+**Status:** Superseded by [ADR-0023](./0023-sbom-generation-aligned-with-skill.md)
 
 ## Context
 
