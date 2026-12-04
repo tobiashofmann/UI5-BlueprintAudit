@@ -16,8 +16,9 @@ const rootDir = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const env = { ...process.env };
 delete env.NODE_ENV;
 
-// The ajv packages are needed for --validate.
-const generator = ["@cyclonedx/cyclonedx-npm@7.0.1", "ajv@8", "ajv-formats@3", "ajv-formats-draft2019@1"];
+// The locally installed binary, so the lock file pins everything that runs. The
+// release job has publishing rights, so nothing may be downloaded here.
+const cyclonedxBin = join(rootDir, "node_modules/.bin/cyclonedx-npm");
 
 const packages = readdirSync(join(rootDir, "packages"), { withFileTypes: true })
   .filter((entry) => entry.isDirectory())
@@ -37,22 +38,10 @@ for (const target of targets) {
   for (const variant of variants) {
     const outputFile = `${target.outDir}/sbom-${variant.id}.json`;
     console.log(`Generating ${outputFile} ...`);
-    execFileSync(
-      "npx",
-      [
-        "-y",
-        ...generator.flatMap((spec) => ["-p", spec]),
-        "--",
-        "cyclonedx-npm",
-        ...variant.args,
-        ...target.args,
-        "--sv",
-        "1.6",
-        "--validate",
-        "-o",
-        outputFile,
-      ],
-      { cwd: rootDir, env, stdio: "inherit" },
-    );
+    execFileSync(cyclonedxBin, [...variant.args, ...target.args, "--sv", "1.6", "--validate", "-o", outputFile], {
+      cwd: rootDir,
+      env,
+      stdio: "inherit",
+    });
   }
 }

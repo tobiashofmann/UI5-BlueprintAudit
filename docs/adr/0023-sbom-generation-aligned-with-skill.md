@@ -8,8 +8,9 @@ The repository has an `sbom` skill for AI assistants. It and `npm run sbom` prod
 
 ## Decision
 
-- `npm run sbom` generates CycloneDX 1.6 JSON with `@cyclonedx/cyclonedx-npm` 7.0.1, run through `npx` with the version pinned, and validates each file during generation.
+- `npm run sbom` generates CycloneDX 1.6 JSON with `@cyclonedx/cyclonedx-npm` 7.0.1, an exact `devDependency` run from `node_modules`, and validates each file during generation.
 - The whole monorepo goes to `sbom/sbom-prd.json` and `sbom/sbom-dev.json`. Each package goes to `sbom/packages/<folder>/` with the same two file names.
+- The script does not use `npx`, unlike the skill: the release job can publish packages, so only code pinned by the lock file may run there.
 - The generator output is not post-processed.
 - The projects in `sample-prj/` are test fixtures and get no SBOM.
 - CI and the release workflow keep running `npm run sbom`. Release assets for packages are named `<folder>-sbom-<prd|dev>.json`.
@@ -20,4 +21,4 @@ The repository has an `sbom` skill for AI assistants. It and `npm run sbom` prod
 - In the package SBOMs, `metadata.component` names the monorepo root, and the package is listed under `components`. They are less self-contained than before.
 - Dev dependencies declared only at the root appear in the root dev SBOM, not in the package ones.
 - Release asset names change.
-- Generation needs access to the npm registry unless the tool is already cached.
+- Generation needs installed dependencies (`npm ci`). A generator update has to be made both here and in the skill.
