@@ -115,6 +115,7 @@ export default withMermaid(
               { text: "ADR-0020: SBOM generation", link: "/adr/0020-sbom-generation" },
               { text: "ADR-0021: VitePress documentation site", link: "/adr/0021-vitepress-documentation-site" },
               { text: "ADR-0022: English-only content", link: "/adr/0022-english-only-written-content" },
+              { text: "ADR-0023: SBOM generation via skill", link: "/adr/0023-sbom-generation-aligned-with-skill" },
             ],
           },
         ],
