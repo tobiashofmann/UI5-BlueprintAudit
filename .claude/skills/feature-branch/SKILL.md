@@ -36,7 +36,7 @@ through a pull request. Follow this workflow for every piece of work, no excepti
 
 ## Finishing the work
 
-The `gh` CLI is not available in this environment — do not rely on it. Use plain `git`.
+The `gh` CLI is available in this environment. Push with plain `git`.
 
 1. Push the feature branch with an upstream tracking ref:
    ```
