@@ -28,6 +28,14 @@ npm run lint && npm run typecheck && npm run build && npm run test
 - New or changed behavior needs tests.
 - The CI pipeline must pass.
 
+## Sample projects
+
+The projects under `sample-prj/` are static test fixtures. They are neither shipped nor
+meant to be run, so their dependencies are not maintained: Dependabot sends no version
+updates for them, and they may contain packages with known vulnerabilities. Don't
+install or run them outside an isolated environment. If a test needs newer versions,
+update them by hand.
+
 ## Changing a rule
 
 Rule changes start in the catalog
